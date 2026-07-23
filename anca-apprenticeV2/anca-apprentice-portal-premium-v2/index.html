@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ANCA Apprentice Portal</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="bg-noise"></div>
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-top">
+    <div class="brand-mark"><img src="img/images.png" alt="ANCA logo" /></div>
+      <div class="brand-copy">
+        <strong>Apprentice</strong>
+        <span>Management Portal</span>
+      </div>
+    </div>
+    <nav class="side-nav">
+      <button class="nav-item active" data-page="dashboard"><i>⌂</i><span>หน้าหลัก</span></button>
+      <button class="nav-item" data-page="apprentices"><i>◫</i><span>Apprentice</span></button>
+      <button class="nav-item" data-page="requests"><i>✎</i><span>ระบบรีเควส</span></button>
+      <button class="nav-item" data-page="take5"><i>◇</i><span>Take 5</span></button>
+      <button class="nav-item" data-page="fiveS"><i>✓</i><span>5 S</span></button>
+      <button class="nav-item admin-only hidden" data-page="admin"><i>⚙</i><span>Admin</span></button>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="small-dot"></div>
+      <span>ANCA CNC Machines</span>
+    </div>
+  </aside>
+
+  <main class="workspace">
+    <header class="topbar">
+      <div class="page-title-block">
+        <span class="eyebrow">ANCA Internal System</span>
+        <h1 id="pageTitle">หน้าหลัก</h1>
+        <p id="pageSubtitle">ภาพรวม Apprentice, Request, Take 5 และ 5 S</p>
+      </div>
+      <div class="top-actions">
+        <div class="search-box">
+          <span>⌕</span>
+          <input id="globalSearch" placeholder="ค้นหา Apprentice หรือ Request..." />
+        </div>
+        <span id="loginStatus" class="user-chip guest">Guest</span>
+        <button id="loginBtn" class="btn ghost">เข้าสู่ระบบ</button>
+        <button id="logoutBtn" class="btn dark hidden">ออกจากระบบ</button>
+      </div>
+    </header>
+
+    <section class="page active" id="dashboardPage">
+      <div class="hero-card">
+        <div>
+          <span class="hero-kicker">Apprentice Development</span>
+          <h2>ระบบจัดการ Apprentice สำหรับทีม ANCA</h2>
+          <p>ติดตามโปรไฟล์ แผนการฝึก Request ความปลอดภัย และ 5 S ในที่เดียว</p>
+        </div>
+        <div class="hero-panel">
+          <div id="imageCarousel" class="image-carousel">
+            <img id="carouselImg" src="" alt="Carousel" class="carousel-image">
+            <div class="carousel-nav">
+              <span id="carouselCounter" class="carousel-counter">1/7</span>
+            </div>
+          </div>
+          <div class="carousel-actions admin-only hidden">
+            <button id="carouselAddBtn" class="btn compact">เพิ่มรูปจากคอม</button>
+            <button id="carouselDeleteBtn" class="btn ghost compact">เลือกเพื่อลบรูป</button>
+            <input id="carouselFileInput" type="file" accept="image/png,image/jpeg,image/webp" hidden />
+          </div>
+        </div>
+      </div>
+
+      <div class="metrics" id="metricCards"></div>
+
+      <div class="dashboard-layout">
+        <article class="card chart-card large">
+          <div class="card-head">
+            <div><h3>Apprentice by Year</h3><p>จํานวนตามชั้นปี 1–4</p></div>
+            <span class="pill red">Year Matrix</span>
+          </div>
+          <canvas id="yearChart"></canvas>
+        </article>
+        <article class="card chart-card">
+          <div class="card-head">
+            <div><h3>Request Status</h3><p>สถานะงานล่าสุด</p></div>
+            <span class="pill black">Workflow</span>
+          </div>
+          <canvas id="requestChart"></canvas>
+        </article>
+      </div>
+
+      <div class="dashboard-layout split">
+        <article class="card chart-card">
+          <div class="card-head"><div><h3>Take 5 Trend</h3><p>Safety records รายเดือน</p></div><span class="pill blue">Safety</span></div>
+          <div class="chart-wrap"><canvas id="take5Chart"></canvas><div id="take5Tooltip" class="chart-tooltip"></div></div>
+        </article>
+        <article class="card chart-card">
+          <div class="card-head"><div><h3>5 S Area Score</h3><p>คะแนนตรวจพื้นที่</p></div><span class="pill green">5S</span></div>
+          <div class="chart-wrap"><canvas id="fiveSChart"></canvas><div id="fiveSTooltip" class="chart-tooltip"></div></div>
+        </article>
+      </div>
+
+      <article class="card">
+        <div class="card-head">
+          <div><h3>Request ล่าสุด</h3><p>งานที่เข้ามาในระบบ</p></div>
+          <button class="btn red compact" onclick="showPage('requests')">เปิด Request</button>
+        </div>
+        <div class="table-wrap"><table><thead><tr><th>เลขที่</th><th>หัวข้อ</th><th>ผู้ส่ง</th><th>ผู้ดูแล</th><th>สถานะ</th><th>วันที่</th><th>จัดการ</th></tr></thead><tbody id="recentRequests"></tbody></table></div>
+      </article>
+    </section>
+
+    <section class="page" id="apprenticesPage">
+      <div class="section-toolbar glass">
+        <div>
+          <h2>Apprentice Directory</h2>
+          <p>ดูโปรไฟล์ทั้งหมดแบบ card ใช้งานง่าย</p>
+        </div>
+        <div class="toolbar-actions">
+          <input id="searchInput" class="field" placeholder="ค้นหาชื่อ / แผนก / พื้นที่" />
+          <select id="yearFilter" class="field small">
+            <option value="all">ทุกปี</option><option value="1">Year 1</option><option value="2">Year 2</option><option value="3">Year 3</option><option value="4">Year 4</option>
+          </select>
+          <button class="btn red admin-only hidden" id="addApprenticeBtn">+ เพิ่ม Apprentice</button>
+          <button class="btn ghost admin-only hidden" id="manageProfilesBtn">จัดการโปรไฟล์</button>
+        </div>
+      </div>
+      <div class="profile-grid" id="profileGrid"></div>
+    </section>
+
+    <section class="page" id="profilePage">
+      <button class="btn ghost back" id="backToApprentices">← กลับไปหน้า Apprentice</button>
+      <div id="profileDetail" class="profile-detail"></div>
+    </section>
+
+    <section class="page" id="requestsPage">
+      <div class="two-col">
+        <article class="card form-card">
+          <div class="card-head"><div><h3>สร้าง Request</h3><p>ส่งเรื่องให้ Admin / Supervisor</p></div></div>
+          <form id="requestForm" class="form-grid">
+            <input class="field" name="title" placeholder="หัวข้อ request" required />
+            <select class="field" name="type"><option>Training</option><option>Profile</option><option>PPE</option><option>Issue</option></select>
+            <select class="field" name="assignedTo" id="assignedToSelect"><option value="">- เลือกผู้ดูแล -</option></select>
+            <textarea class="field full" name="description" placeholder="รายละเอียด request" required></textarea>
+            <button class="btn red full">ส่ง Request</button>
+          </form>
+        </article>
+        <article class="card tip-card">
+          <span class="tip-icon">!</span>
+          <h3>Request Workflow</h3>
+          <p>ทุก request จะเริ่มที่สถานะ New จากนั้น Admin สามารถเปลี่ยนเป็น In Progress, Completed หรือ Rejected</p>
+          <div class="flow"><span>New</span><b></b><span>In Progress</span><b></b><span>Completed</span></div>
+        </article>
+      </div>
+      <article class="card">
+        <div class="card-head"><div><h3>รายการ Request</h3><p>ติดตามและจัดการสถานะ</p></div><div class="request-controls"><label>เรียงวันที่ <select id="requestDateSort" class="field small"><option value="desc">ล่าสุดก่อน</option><option value="asc">เก่าสุดก่อน</option></select></label><label>ผู้ดูแล <select id="requestAssigneeFilter" class="field small"><option value="">ทุกคน</option></select></label></div></div>
+        <div class="table-wrap"><table><thead><tr><th>เลขที่</th><th>ประเภท</th><th>หัวข้อ</th><th>ผู้ส่ง</th><th>ผู้ดูแล</th><th>สถานะ</th><th>จัดการ</th></tr></thead><tbody id="requestTable"></tbody></table></div>
+      </article>
+    </section>
+
+    <section class="page" id="take5Page">
+      <div class="dashboard-layout split">
+        <article class="card chart-card">
+          <div class="card-head"><div><h3>Take 5 Monthly</h3><p>บันทึกรายเดือน</p></div><span class="pill red">Safety</span></div>
+          <canvas id="take5MonthlyChart"></canvas>
+        </article>
+        <article class="card">
+          <div class="card-head"><div><h3>Take 5 Goal</h3><p>เป้าหมายประจำปี</p></div><span class="pill green">Target</span></div>
+          <div id="take5GoalContent" style="padding:14px 0"></div>
+        </article>
+      </div>
+      <div class="two-col">
+        <article class="card form-card">
+          <div class="card-head"><div><h3>Take 5 Record</h3><p>บันทึกความปลอดภัยก่อนเริ่มงาน</p></div><span class="pill red">Safety First</span></div>
+          <form id="take5Form" class="form-grid">
+            <input class="field" name="area" placeholder="พื้นที่ทำงาน" required />
+            <input class="field" name="task" placeholder="งานที่จะทำ" required />
+            <input class="field" name="hazard" placeholder="Hazard ที่พบ" required />
+            <select class="field" name="risk"><option>Low</option><option>Medium</option><option>High</option></select>
+            <textarea class="field full" name="control" placeholder="Control measure / วิธีควบคุมความเสี่ยง" required></textarea>
+            <button class="btn red full">บันทึก Take 5</button>
+          </form>
+          <p id="take5GuestNotice" class="muted hidden" style="margin-top:12px">Guest สามารถดู Take 5 ได้เท่านั้น กรุณาเข้าสู่ระบบเพื่อบันทึกข้อมูล</p>
+        </article>
+        <article class="card safety-card">
+          <h3>Safety at ANCA</h3>
+          <p>Safety is our number 1 priority. Take 5 ช่วยให้มองเห็น hazard ก่อนเริ่มงาน</p>
+          <div class="hazards"><span>Strong magnets</span><span>High voltage</span><span>Chemicals</span><span>Vehicle movement</span></div>
+        </article>
+      </div>
+      <article class="card"><div class="card-head"><div><h3>ประวัติ Take 5</h3><p>Safety activity log</p></div></div><div class="table-wrap"><table><thead><tr><th>วันที่</th><th>พื้นที่</th><th>งาน</th><th>Hazard / Control</th><th>Risk</th><th>ผู้บันทึก</th><th>จัดการ</th></tr></thead><tbody id="take5Table"></tbody></table></div></article>
+    </section>
+
+    <section class="page" id="fiveSPage">
+      <div class="two-col">
+        <article class="card form-card">
+          <div class="card-head"><div><h3>5 S Audit</h3><p>บันทึกคะแนน 5S</p></div><span class="pill green">Area Audit</span></div>
+          <form id="fiveSForm" class="form-grid">
+            <input class="field" name="area" placeholder="พื้นที่ / Area" required />
+            <input class="field" name="auditor" placeholder="ผู้ตรวจ" required />
+            <input class="field" name="scoredBy" placeholder="ชื่อผู้ลงคะแนน" required />
+            <input class="field" type="number" min="0" max="100" name="score" placeholder="คะแนน 0-100" required />
+            <button class="btn red full">บันทึก 5 S</button>
+          </form>
+          <p id="fiveSGuestNotice" class="muted hidden" style="margin-top:12px">Guest สามารถดู 5 S ได้เท่านั้น กรุณาเข้าสู่ระบบเพื่อบันทึกข้อมูล</p>
+        </article>
+        <article class="card chart-card">
+          <div class="card-head"><div><h3>คะแนน 5 S</h3><p>สรุปคะแนน audit ล่าสุด</p></div><span class="pill green">Bar Chart</span></div>
+          <div class="chart-wrap"><canvas id="fiveSPageChart"></canvas></div>
+        </article>
+      </div>
+      <article class="card"><div class="card-head"><div><h3>รายการ 5 S</h3><p>Audit history</p></div></div><div class="table-wrap"><table><thead><tr><th>วันที่</th><th>พื้นที่</th><th>ผู้ตรวจ</th><th>ผู้ลงคะแนน</th><th>คะแนน</th><th>Comment</th><th>Action</th></tr></thead><tbody id="fiveSTable"></tbody></table></div></article>
+    </section>
+
+    <section class="page" id="adminPage">
+      <article class="admin-hero">
+        <div><span>Restricted Area</span><h2>Admin Control Centre</h2><p>จัดการโปรไฟล์ Apprentice, Training Plan, Comments, Request Status และ Audit Log</p></div>
+      </article>
+      <div class="dashboard-layout">
+        <article class="card">
+          <div class="card-head"><div><h3>Apprentice Management</h3><p>จัดการโปรไฟล์ Apprentice</p></div></div>
+          <button class="btn red" onclick="openManageProfiles()" style="width:100%">Manage Apprentices</button>
+        </article>
+        <article class="card">
+          <div class="card-head"><div><h3>Code Management</h3><p>จัดการรหัส Apprentice ใน Neon</p></div></div>
+          <button class="btn red" onclick="openManageCodesDialog()" style="width:100%">Manage Codes</button>
+        </article>
+      </div>
+      <article class="card"><div class="card-head"><div><h3>Audit Log</h3><p>ประวัติการแก้ไขระบบ</p></div></div><div class="table-wrap"><table><thead><tr><th>เวลา</th><th>User</th><th>Action</th></tr></thead><tbody id="auditLogTable"></tbody></table></div></article>
+    </section>
+  </main>
+
+  <dialog id="loginDialog" class="modal">
+    <form method="dialog" id="loginForm">
+      <img src="img/images.png" alt="ANCA Logo" style="max-width:280px;width:100%;max-height:120px;object-fit:contain;margin:0 auto;display:block;" />
+      <h2>เข้าสู่ระบบ</h2>
+      <input class="field" name="username" placeholder="Username" required />
+      <input class="field" name="password" type="password" placeholder="Password" required />
+      <p id="loginError" class="error-text"></p>
+      <div class="modal-actions"><button type="button" class="btn ghost" value="cancel">ยกเลิก</button><button type="submit" class="btn red" value="login">เข้าสู่ระบบ</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="carouselDeleteDialog" class="modal">
+    <form method="dialog" class="modal-form">
+      <div class="modal-brand">ANCA</div>
+      <h2>เลือกภาพที่จะลบ</h2>
+      <p class="muted">คลิกภาพที่ต้องการแล้วกดลบ</p>
+      <div id="carouselDeleteList" class="carousel-delete-list"></div>
+      <div class="modal-actions">
+        <button class="btn ghost" value="cancel">ยกเลิก</button>
+        <button id="carouselConfirmDelete" type="button" class="btn red">ลบรูปนี้</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="profilePhotoDialog" class="modal">
+    <form method="dialog" id="profilePhotoForm">
+      <div class="modal-brand">ANCA</div>
+      <h2>แก้ไขรูปโปรไฟล์</h2>
+      <p class="muted">ต้องใส่รหัสของเจ้าของโปรไฟล์ก่อนจึงจะแก้ไขรูปได้</p>
+      <input type="hidden" name="profileId" />
+      <input class="field" name="ownerPassword" type="password" placeholder="รหัสเจ้าของโปรไฟล์" required />
+      <input class="field" name="photoUrl" placeholder="วาง URL รูปภาพ เช่น https://..." />
+      <label class="upload-box">
+        <input name="photoFile" type="file" accept="image/png,image/jpeg,image/webp" />
+        <span>หรือเลือกรูปจากเครื่อง JPG / PNG / WEBP</span>
+        <small>รูปจะถูกบันทึกใน Browser ของเครื่องนี้สำหรับ prototype</small>
+      </label>
+      <p id="photoError" class="error-text"></p>
+      <div class="modal-actions">
+        <button class="btn ghost" value="cancel">ยกเลิก</button>
+        <button class="btn red" value="save">บันทึกรูป</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="apprenticeDialog" class="modal wide">
+    <form method="dialog" id="apprenticeForm" class="form-grid">
+      <h2 class="full">เพิ่ม / แก้ไข Apprentice</h2>
+      <input type="hidden" name="id" />
+      <input class="field" name="name" placeholder="ชื่อ-นามสกุล" required />
+      <input class="field" name="username" placeholder="Username สำหรับเข้าสู่ระบบ" required />
+      <input class="field" name="password" type="password" placeholder="Password สำหรับเข้าสู่ระบบ" />
+      <input class="field" name="position" placeholder="ตำแหน่ง" required />
+      <input class="field" name="year" type="number" min="1" max="4" placeholder="ชั้นปี" required />
+      <input class="field" name="department" placeholder="แผนก" required />
+      <input class="field" name="area" placeholder="พื้นที่ทำงาน" required />
+      <input class="field" name="startDate" type="date" required />
+      <input class="field" name="age" type="number" min="15" max="80" placeholder="อายุ" required />
+      <input class="field" name="supervisor" placeholder="Supervisor / Trainer" required />
+      <input class="field full" name="photo" placeholder="URL รูปภาพ" />
+      <textarea class="field full" name="bio" placeholder="รายละเอียดเพิ่มเติม"></textarea>
+      <div class="modal-actions full"><button class="btn ghost" value="cancel">ยกเลิก</button><button class="btn red" value="save">บันทึก</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="editBioDialog" class="modal">
+    <h2>แก้ไข Bio</h2>
+    <textarea class="field full" id="bioEdit" style="min-height:200px"></textarea>
+    <div class="modal-actions">
+      <button class="btn ghost" onclick="$('#editBioDialog').close()">ยกเลิก</button>
+      <button class="btn red" onclick="saveBioEdit()">บันทึก</button>
+    </div>
+  </dialog>
+
+  <dialog id="manageProfilesDialog" class="modal">
+    <h2>Manage Apprentices</h2>
+    <div id="manageList" style="min-width:360px"></div>
+    <div class="modal-actions"><button class="btn ghost" onclick="$('#manageProfilesDialog').close()">ปิด</button></div>
+  </dialog>
+
+  <input id="trainingPdfFile" type="file" accept="application/pdf" style="display:none" />
+  <dialog id="requestDetailDialog" class="modal">
+    <h2>รายละเอียด Request</h2>
+    <div id="requestDetailContent" style="min-width:360px"></div>
+    <div class="modal-actions">
+      <button class="btn ghost" value="cancel" onclick="$('#requestDetailDialog').close()">ปิด</button>
+      <button class="btn red admin-only hidden" id="requestDeleteBtn">ลบ</button>
+    </div>
+  </dialog>
+
+  <dialog id="manageCodesDialog" class="modal">
+    <h2>จัดการรหัส (Admin)</h2>
+    <div id="codesList" style="min-width:360px;max-height:400px;overflow-y:auto;border:1px solid #ccc;border-radius:4px;padding:8px;margin-bottom:16px"></div>
+    <form id="codeForm" class="form-grid" style="gap:8px">
+      <h3 style="grid-column:1/-1;margin:8px 0 0 0">เพิ่ม/แก้ไขรหัส</h3>
+      <input type="hidden" id="codeId" name="id" />
+      <input class="field" id="codeName" name="code_name" placeholder="code_name (e.g. jessada-2026)" required />
+      <input class="field" id="codeValue" name="code_value" type="password" placeholder="รหัส" required />
+      <div class="modal-actions" style="grid-column:1/-1">
+        <button type="button" class="btn ghost" onclick="$('#manageCodesDialog').close()">ปิด</button>
+        <button type="button" class="btn red" onclick="saveCodeForm()">บันทึก</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toastContainer" class="toast-container"></div>
+  <script src="app.js"></script>
+</body>
+</html>
